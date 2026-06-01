@@ -2,10 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 import { Button } from "../Button";
 import { ChatBubble } from "../ChatBubble";
+import {endsession, leaveroom} from "../api";
+import { useNavigate, useLocation } from "react-router-dom";
 
-export const Room = ({ roomCode, roomName, senderCustomName }) => {
+export const Room = () => {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const roomCode = location.state?.roomCode;
+    const roomName = location.state?.roomName;
+    const senderCustomName = location.state?.senderCustomName;
+    const roomType = location.state?.roomType || "joined";
+    
     const [messages, setMessages] = useState([]);
     const [messageText, setMessageText] = useState("");
+    const [exiting, setExiting] = useState(false);
     const messagesEndRef = useRef(null);
     const clientRef = useRef(null);
     
@@ -19,7 +29,8 @@ export const Room = ({ roomCode, roomName, senderCustomName }) => {
         if (!roomCode) return;
         
         const client = new Client({
-            brokerURL: "ws://localhost:8080/ws",
+            
+            brokerURL: "ws://whisperspace-9esc.onrender.com/ws",
             reconnectDelay: 5000,
 
             debug: (str) => {
@@ -82,17 +93,64 @@ export const Room = ({ roomCode, roomName, senderCustomName }) => {
         return senderLower === usernameLower;
     };
 
+    const handleEndSession = async () => {
+        setExiting(true);
+        try {
+            await endsession(roomCode);
+            console.log('Session ended');
+            navigate(-1);
+        } catch (err) {
+            console.error('Error ending session:', err);
+            alert('Failed to end session');
+            setExiting(false);
+        }
+    };
+
+    const handleLeaveRoom = async () => {
+        setExiting(true);
+        try {
+            await leaveroom(roomCode, senderCustomName);
+            console.log('Left room');
+            navigate(-1);
+        } catch (err) {
+            console.error('Error leaving room:', err);
+            alert('Failed to leave room');
+            setExiting(false);
+        }
+    };
+
     return (
         <div className="flex h-full flex-col bg-background">
             {/* Room Header - Blurry Background */}
             <div className="glass border-b border-white/10 bg-gradient-to-r from-blue-500/10 to-purple-500/10 px-6 py-4">
-                <div className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
-                        {roomName}
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                        Room Code: <span className="font-mono font-semibold text-foreground">{roomCode}</span>
-                    </p>
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-1">
+                        <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+                            {roomName}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            Room Code: <span className="font-mono font-semibold text-foreground">{roomCode}</span>
+                        </p>
+                    </div>
+
+                    {/* Exit Button */}
+                    {roomType === "created" ? (
+                        <Button
+                            onClick={handleEndSession}
+                            disabled={exiting}
+                            className="rounded-lg px-4 py-2 bg-gradient-to-r from-red-500/30 to-pink-500/30 border border-red-400/50 hover:from-red-500/50 hover:to-pink-500/50 transition-all"
+                        >
+                            {exiting ? '⏳ Ending...' : '🛑 End Session'}
+                        </Button>
+                    ) : (
+                        <Button
+                            onClick={handleLeaveRoom}
+                            disabled={exiting}
+                            className="rounded-lg px-4 py-2 bg-gradient-to-r from-orange-500/30 to-amber-500/30 border border-orange-400/50 hover:from-orange-500/50 hover:to-amber-500/50 transition-all"
+                        >
+                            {exiting ? '⏳ Leaving...' : '🚪 Leave Room'}
+                        </Button>
+                    )}
                 </div>
             </div>
 

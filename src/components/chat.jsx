@@ -50,7 +50,8 @@ function Chat({ convoId, username }) {
         
 
         const client = new Client({
-            brokerURL: "ws://localhost:8080/ws",
+            
+            brokerURL: "ws://whisperspace-9esc.onrender.com/ws",
             reconnectDelay: 5000,
 
             debug: (str) => {
@@ -129,8 +130,8 @@ function Chat({ convoId, username }) {
             <div className="flex-1 overflow-y-auto space-y-4 p-6">
                 {messages.length > 0 ? (
                     messages.map((msg, index) => {
-                        const isOwnMessage = isCurrentUserMessage(msg.sender || msg.senderUsername);
-                        const senderName = msg.sender || msg.senderUsername;
+                        const isOwnMessage = isCurrentUserMessage(msg.username || msg.sender);
+                        const senderName = msg.sender || msg.username;
                         const messageContent = msg.message || msg.content;
 
                         return (

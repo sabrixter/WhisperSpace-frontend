@@ -119,7 +119,7 @@ export const Home = () => {
                 RoomName: roomName
             }
             const res = await createroom(roomData)
-            navigate(`/room`, state= { roomCode: res.data.roomCode, roomName: res.data.roomName, senderName: customname })
+            navigate(`/room`, { state: { roomCode: res.data.roomCode, roomName: res.data.roomName, senderCustomName: customname, roomType: "created" } })
             console.log('Room created:', res.data)
             
             // Reset form
@@ -149,7 +149,7 @@ export const Home = () => {
                 CustomName: joinCustomName
             }
             const res = await joinroom(formData)
-            navigate(`/room`, state= {roomCode: roomCode, roomName: res.data, senderName: joinCustomName})
+            navigate(`/room`, { state: { roomCode: roomCode, roomName: res.data, senderCustomName: joinCustomName, roomType: "joined" } })
             console.log('Room joined:', res.data)
             setJoinRoomLoading(false)
         } catch (err) {
