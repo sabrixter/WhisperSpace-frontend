@@ -51,7 +51,7 @@ function Chat({ convoId, username }) {
 
         const client = new Client({
             
-            brokerURL: "ws://whisperspace-9esc.onrender.com/ws",
+            brokerURL: "wss://whisperspace-9esc.onrender.com/ws",
             reconnectDelay: 5000,
 
             debug: (str) => {
