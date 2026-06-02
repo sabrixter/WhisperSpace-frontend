@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 // import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ThemeContext } from '../ThemeContext';
@@ -6,7 +6,7 @@ import { Button } from '../Button';
 import { cn } from '../cn';
 // import { DropdownMenu } from "@radix-ui/themes";
 
-const Navbar = () => {
+const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isDarkMode, toggleDarkMode } = useContext(ThemeContext);
@@ -14,6 +14,7 @@ const Navbar = () => {
   const token = localStorage.getItem('token');
   const isAuthPage = location.pathname === '/';
   const shouldShowAuthButtons = token && !isAuthPage;
+  const isHomePage = location.pathname === '/home';
 
   const handleSettings = () => {
     navigate('/settings');
@@ -37,14 +38,41 @@ const Navbar = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <div className="flex-shrink-0">
-            <button
-              onClick={() => navigate('/home')}
-              className="text-2xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
-            >
-              WhisperSpace
-            </button>
+          <div className="flex items-center gap-3">
+            {/* Hamburger Menu - Show on home page (mobile only) */}
+            {isHomePage && (
+              <Button
+                onClick={() => setSidebarOpen(!sidebarOpen)}
+                variant="ghost"
+                size="icon"
+                className="rounded-full md:hidden"
+                title="Toggle Sidebar"
+              >
+                <svg
+                  className="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4 6h16M4 12h16M4 18h16"
+                  />
+                </svg>
+              </Button>
+            )}
+
+            {/* Logo */}
+            <div className="flex-shrink-0">
+              <button
+                onClick={() => navigate('/home')}
+                className="text-2xl font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity"
+              >
+                WhisperSpace
+              </button>
+            </div>
           </div>
 
           {/* Controls */}

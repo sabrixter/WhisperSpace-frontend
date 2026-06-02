@@ -14,7 +14,7 @@ import { UserSearch } from './UserSearch'
 import { Button } from '../Button'
 import Conversation from './conversation'
 
-export const Home = () => {
+export const Home = ({ sidebarOpen, setSidebarOpen }) => {
     const navigate = useNavigate()
 
     const [convos, setConvos] = useState([])
@@ -32,7 +32,7 @@ export const Home = () => {
     const [joinRoomLoading, setJoinRoomLoading] = useState(false)
     const [roomError, setRoomError] = useState('')
     const [joinRoomError, setJoinRoomError] = useState('')
-    
+
     const [participants, setParticipants] = useState([])
     const [conversationName, setConversationName] = useState('')
 
@@ -121,11 +121,11 @@ export const Home = () => {
             const res = await createroom(roomData)
             navigate(`/room`, { state: { roomCode: res.data.roomCode, roomName: res.data.roomName, senderCustomName: customname, roomType: "created" } })
             console.log('Room created:', res.data)
-            
+
             // Reset form
             setRoomName('')
             setShowRoomForm(false)
-            
+
             // Optionally add the new room to the list
             if (res.data) {
                 setConvos(prev => [...prev, res.data])
@@ -162,12 +162,28 @@ export const Home = () => {
     const handleSelectConversation = (convoId) => {
         console.log('Selected conversation:', convoId)
         setSelectedConvoId(convoId)
+        // Close sidebar on mobile when conversation is selected
+        if (window.innerWidth < 768) {
+            setSidebarOpen(false)
+        }
     }
 
     return (
-        <div className="flex h-[calc(100vh-64px)] bg-background">
-            {/* Sidebar */}
-            <div className="flex w-96 flex-col glass border-r border-white/10 backdrop-blur-lg bg-white/[0.08]">
+        <div className="flex h-[calc(100vh-64px)] bg-background relative">
+            {/* Mobile Overlay - Show when sidebar is open on mobile */}
+            {sidebarOpen && (
+                <div 
+                    className="fixed inset-0 bg-black/50 md:hidden z-30"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
+
+            {/* Desktop Sidebar - Always visible on desktop */}
+            <div className={`
+                hidden md:flex
+                w-96 flex-col glass border-r border-white/10 backdrop-blur-lg bg-white/[0.08]
+                h-full z-40
+            `}>
 
                 {/* Sidebar Header */}
                 <div className="border-b border-white/10 px-4 py-4">
@@ -197,7 +213,7 @@ export const Home = () => {
                                             variant="default"
                                             size="sm"
                                             className="h-7 flex-1 text-xs glass bg-gradient-to-r from-emerald-500/30 to-teal-500/30 border border-emerald-400/50 hover:from-emerald-500/50 hover:to-teal-500/50"
-                                            onClick={() => acceptRequest(req.convoid)}
+                                            onClick={() => handleAcceptRequest(req.convoid)}
                                         >
                                             Accept
                                         </Button>
@@ -206,7 +222,7 @@ export const Home = () => {
                                             variant="destructive"
                                             size="sm"
                                             className="h-7 flex-1 text-xs glass bg-gradient-to-r from-red-500/30 to-pink-500/30 border border-red-400/50 hover:from-red-500/50 hover:to-pink-500/50"
-                                            onClick={() => declineRequest(req.convoid)}
+                                            onClick={() => handleDeclineRequest(req.convoid)}
                                         >
                                             Decline
                                         </Button>
@@ -228,8 +244,8 @@ export const Home = () => {
                                     key={convo.convoid}
                                     onClick={() => handleSelectConversation(convo.convoid)}
                                     className={`w-full text-left rounded-lg px-3 py-2 transition-all duration-300 ${selectedConvoId === convo.convoid
-                                            ? 'glass border border-blue-400/50 bg-gradient-to-r from-blue-500/30 to-purple-500/30 text-foreground shadow-lg shadow-blue-500/20'
-                                            : 'hover:glass hover:border hover:border-white/20 hover:bg-white/5 text-foreground'
+                                        ? 'glass border border-blue-400/50 bg-gradient-to-r from-blue-500/30 to-purple-500/30 text-foreground shadow-lg shadow-blue-500/20'
+                                        : 'hover:glass hover:border hover:border-white/20 hover:bg-white/5 text-foreground'
                                         }`}
                                 >
                                     <p className="truncate font-medium text-sm">{convo.name}</p>
@@ -245,41 +261,157 @@ export const Home = () => {
                 <div className="border-t border-white/10 p-4">
                     <Button
                         onClick={() => setShowForm(!showForm)}
-                        className={`w-full glass border transition-all duration-300 ${
-                            showForm 
-                                ? 'bg-white/10 border-white/20 hover:bg-white/20' 
+                        className={`w-full glass border transition-all duration-300 ${showForm
+                                ? 'bg-white/10 border-white/20 hover:bg-white/20'
                                 : 'bg-gradient-to-r from-blue-500/30 to-purple-500/30 border-blue-400/50 hover:from-blue-500/50 hover:to-purple-500/50'
-                        }`}
+                            }`}
                     >
                         {showForm ? '❌ Cancel' : '➕ New Conversation'}
                     </Button>
                 </div>
 
-                 {/* Create/Join Room Buttons */}       
+                {/* Create/Join Room Buttons */}
                 <div className="border-t border-white/10 p-4 space-y-3">
-                    <Button 
+                    <Button
                         onClick={() => setShowRoomForm(!showRoomForm)}
-                        className={`w-full glass border transition-all duration-300 ${
-                            showRoomForm 
+                        className={`w-full glass border transition-all duration-300 ${showRoomForm
                                 ? 'bg-white/10 border-white/20 hover:bg-white/20'
                                 : 'bg-gradient-to-r from-amber-500/30 to-orange-500/30 border-amber-400/50 hover:from-amber-500/50 hover:to-orange-500/50'
-                        }`}
+                            }`}
                     >
-                        {showRoomForm? '❌ Cancel' : '➕ Create Room'}
+                        {showRoomForm ? '❌ Cancel' : '➕ Create Room'}
                     </Button>
-                    
-                    <Button 
+
+                    <Button
                         onClick={() => setShowJoinRoomForm(!showJoinRoomForm)}
-                        className={`w-full glass border transition-all duration-300 ${
-                            showJoinRoomForm 
+                        className={`w-full glass border transition-all duration-300 ${showJoinRoomForm
                                 ? 'bg-white/10 border-white/20 hover:bg-white/20'
                                 : 'bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border-cyan-400/50 hover:from-cyan-500/50 hover:to-blue-500/50'
-                        }`}
+                            }`}
                     >
-                        {showJoinRoomForm? '❌ Cancel' : '🚪 Join Room'}
+                        {showJoinRoomForm ? '❌ Cancel' : '🚪 Join Room'}
                     </Button>
                 </div>
             </div>
+
+            {/* Mobile Sidebar - Fixed overlay (not part of flex layout) */}
+            {sidebarOpen && (
+                <div className={`
+                    md:hidden
+                    fixed top-16 left-0 w-96 h-[calc(100vh-64px)]
+                    flex flex-col glass border-r border-white/10 backdrop-blur-lg bg-white/[0.08]
+                    z-40
+                `}>
+
+                    {/* Sidebar Header */}
+                    <div className="border-b border-white/10 px-4 py-4">
+                        <h2 className="text-lg font-bold tracking-tight bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">Conversations</h2>
+                    </div>
+
+                    {/* Pending Requests Section */}
+                    <div className="border-b border-white/10">
+                        <div className="px-4 py-3">
+                            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                                Pending Requests
+                            </h3>
+                        </div>
+
+                        {pendingRequests.length > 0 ? (
+                            <div className="space-y-1 px-2">
+                                {pendingRequests.map(req => (
+                                    <div
+                                        key={req.convoid}
+                                        className="rounded-lg p-3 glass border border-white/10 bg-white/5 hover:bg-white/10 transition-all duration-300"
+                                    >
+                                        <p className="text-sm font-medium">{req.convoname}</p>
+                                        <p className="text-xs text-muted-foreground">from {req.createdby}</p>
+
+                                        <div className="mt-2 flex gap-1">
+                                            <Button
+                                                variant="default"
+                                                size="sm"
+                                                className="h-7 flex-1 text-xs glass bg-gradient-to-r from-emerald-500/30 to-teal-500/30 border border-emerald-400/50 hover:from-emerald-500/50 hover:to-teal-500/50"
+                                                onClick={() => handleAcceptRequest(req.convoid)}
+                                            >
+                                                Accept
+                                            </Button>
+
+                                            <Button
+                                                variant="destructive"
+                                                size="sm"
+                                                className="h-7 flex-1 text-xs glass bg-gradient-to-r from-red-500/30 to-pink-500/30 border border-red-400/50 hover:from-red-500/50 hover:to-pink-500/50"
+                                                onClick={() => handleDeclineRequest(req.convoid)}
+                                            >
+                                                Decline
+                                            </Button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        ) : (
+                            <p className="px-4 py-2 text-xs text-muted-foreground">No pending requests</p>
+                        )}
+                    </div>
+
+                    {/* Conversations List */}
+                    <div className="flex-1 overflow-y-auto">
+                        <div className="p-2 space-y-1">
+                            {convos.length > 0 ? (
+                                convos.map(convo => (
+                                    <button
+                                        key={convo.convoid}
+                                        onClick={() => handleSelectConversation(convo.convoid)}
+                                        className={`w-full text-left rounded-lg px-3 py-2 transition-all duration-300 ${selectedConvoId === convo.convoid
+                                            ? 'glass border border-blue-400/50 bg-gradient-to-r from-blue-500/30 to-purple-500/30 text-foreground shadow-lg shadow-blue-500/20'
+                                            : 'hover:glass hover:border hover:border-white/20 hover:bg-white/5 text-foreground'
+                                        }`}
+                                    >
+                                        <p className="truncate font-medium text-sm">{convo.name}</p>
+                                    </button>
+                                ))
+                            ) : (
+                                <p className="px-3 py-2 text-xs text-muted-foreground">No conversations yet</p>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Create Conversation Button */}
+                    <div className="border-t border-white/10 p-4">
+                        <Button
+                            onClick={() => setShowForm(!showForm)}
+                            className={`w-full glass border transition-all duration-300 ${showForm
+                                    ? 'bg-white/10 border-white/20 hover:bg-white/20'
+                                    : 'bg-gradient-to-r from-blue-500/30 to-purple-500/30 border-blue-400/50 hover:from-blue-500/50 hover:to-purple-500/50'
+                                }`}
+                        >
+                            {showForm ? '❌ Cancel' : '➕ New Conversation'}
+                        </Button>
+                    </div>
+
+                    {/* Create/Join Room Buttons */}
+                    <div className="border-t border-white/10 p-4 space-y-3">
+                        <Button
+                            onClick={() => setShowRoomForm(!showRoomForm)}
+                            className={`w-full glass border transition-all duration-300 ${showRoomForm
+                                    ? 'bg-white/10 border-white/20 hover:bg-white/20'
+                                    : 'bg-gradient-to-r from-amber-500/30 to-orange-500/30 border-amber-400/50 hover:from-amber-500/50 hover:to-orange-500/50'
+                                }`}
+                        >
+                            {showRoomForm ? '❌ Cancel' : '➕ Create Room'}
+                        </Button>
+
+                        <Button
+                            onClick={() => setShowJoinRoomForm(!showJoinRoomForm)}
+                            className={`w-full glass border transition-all duration-300 ${showJoinRoomForm
+                                    ? 'bg-white/10 border-white/20 hover:bg-white/20'
+                                    : 'bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border-cyan-400/50 hover:from-cyan-500/50 hover:to-blue-500/50'
+                                }`}
+                        >
+                            {showJoinRoomForm ? '❌ Cancel' : '🚪 Join Room'}
+                        </Button>
+                    </div>
+                </div>
+            )}
 
             {/* Main Chat Area */}
             <div className="flex-1 overflow-hidden">
@@ -532,7 +664,7 @@ export const Home = () => {
                                         <h4 className="text-xs font-semibold mb-3 text-muted-foreground uppercase">Participants ({participants.length})</h4>
                                         <div className="flex flex-wrap gap-2">
                                             {participants.map((p, idx) => (
-                                                <div 
+                                                <div
                                                     key={idx}
                                                     className="inline-flex items-center gap-2 glass border border-blue-400/40 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-full px-3 py-1 text-sm text-foreground hover:from-blue-500/30 hover:to-purple-500/30 transition-all duration-200"
                                                 >
@@ -553,7 +685,7 @@ export const Home = () => {
 
                                 {/* Form Actions */}
                                 <div className="flex gap-3 pt-4">
-                                    <Button 
+                                    <Button
                                         type="submit"
                                         className="flex-1"
                                     >
