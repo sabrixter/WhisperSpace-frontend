@@ -28,4 +28,4 @@ export const getChatMessages = (convoid) => API.get(`/chats`, { params: { convoi
 export const createroom = (roomData) => API.post('/room/create', roomData)
 export const joinroom = (formData) => API.post(`/room/join`, formData)
 export const endsession = (roomcode) => API.delete(`/room`, { params: { roomcode } })
-export const leaveroom = (roomcode, name) => API.post(`/room/leave`,null, { params: { roomcode, name } })
+export const leaveroom = (roomcode, name) => API.post(`/room/leave`, null, { params: { roomcode, name } })

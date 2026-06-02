@@ -13,6 +13,8 @@ export const Room = () => {
     const senderCustomName = location.state?.senderCustomName;
     const roomType = location.state?.roomType || "joined";
     
+    console.log('Room component loaded with senderCustomName:', senderCustomName);
+    
     const [messages, setMessages] = useState([]);
     const [messageText, setMessageText] = useState("");
     const [exiting, setExiting] = useState(false);
@@ -72,7 +74,7 @@ export const Room = () => {
 
         const payload = {
             roomcode: roomCode,
-            senderCustomname: senderCustomName,
+            SenderCustomname: senderCustomName,
             message: messageText,
             timestamp: new Date().toISOString(),
         };
@@ -87,10 +89,12 @@ export const Room = () => {
         setMessageText("");
     };
 
-    const isCurrentUserMessage = (senderName) => {
+    const   isCurrentUserMessage = (senderName) => {
         const senderLower = (senderName || "").toLowerCase().trim();
         const usernameLower = (senderCustomName || "").toLowerCase().trim();
-        return senderLower === usernameLower;
+        const match = senderLower === usernameLower;
+        console.log(`Comparing sender "${senderName}" with user "${senderCustomName}": ${match}`);
+        return match;
     };
 
     const handleEndSession = async () => {
@@ -158,7 +162,7 @@ export const Room = () => {
             <div className="flex-1 overflow-y-auto space-y-4 p-6">
                 {messages.length > 0 ? (
                     messages.map((msg, index) => {
-                        const isOwnMessage = isCurrentUserMessage(msg.senderCustomname);
+                        const isOwnMessage = isCurrentUserMessage(msg.SenderCustomname);
 
                         return (
                             <div
