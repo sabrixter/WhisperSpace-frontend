@@ -172,7 +172,7 @@ export const Room = () => {
                                 <div className={`flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'} max-w-xs lg:max-w-md xl:max-w-lg`}>
                                     {!isOwnMessage && (
                                         <p className="text-xs font-semibold text-muted-foreground px-4 py-1">
-                                            {msg.senderCustomname}
+                                            {msg.SenderCustomname}
                                         </p>
                                     )}
                                     <ChatBubble
