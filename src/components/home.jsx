@@ -213,7 +213,7 @@ export const Home = ({ sidebarOpen, setSidebarOpen }) => {
                                             variant="default"
                                             size="sm"
                                             className="h-7 flex-1 text-xs glass bg-gradient-to-r from-emerald-500/30 to-teal-500/30 border border-emerald-400/50 hover:from-emerald-500/50 hover:to-teal-500/50"
-                                            onClick={() => handleAcceptRequest(req.convoid)}
+                                            onClick={() => acceptRequest(req.convoid)}
                                         >
                                             Accept
                                         </Button>
@@ -222,7 +222,7 @@ export const Home = ({ sidebarOpen, setSidebarOpen }) => {
                                             variant="destructive"
                                             size="sm"
                                             className="h-7 flex-1 text-xs glass bg-gradient-to-r from-red-500/30 to-pink-500/30 border border-red-400/50 hover:from-red-500/50 hover:to-pink-500/50"
-                                            onClick={() => handleDeclineRequest(req.convoid)}
+                                            onClick={() => declineRequest(req.convoid)}
                                         >
                                             Decline
                                         </Button>
